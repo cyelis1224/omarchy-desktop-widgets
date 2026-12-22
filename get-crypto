@@ -51,6 +51,8 @@ KNOWN_CRYPTOS = {
     "algo": {"id": "ALGO", "name": "Algorand", "symbol": "ALGO", "slug": "algorand", "icon": "\uf12e"},
     "atom": {"id": "ATOM", "name": "Cosmos", "symbol": "ATOM", "slug": "cosmos", "icon": "\uf12e"},
     "xmr": {"id": "XMR", "name": "Monero", "symbol": "XMR", "slug": "monero", "icon": "\uf12e"},
+    "xno": {"id": "XNO", "name": "Nano", "symbol": "XNO", "slug": "nano", "icon": "\uf12e"},
+    "nano": {"id": "XNO", "name": "Nano", "symbol": "XNO", "slug": "nano", "icon": "\uf12e"},
     "uni": {"id": "UNI", "name": "Uniswap", "symbol": "UNI", "slug": "uniswap", "icon": "\uf12e"},
     "apt": {"id": "APT", "name": "Aptos", "symbol": "APT", "slug": "aptos", "icon": "\uf12e"}
 }
