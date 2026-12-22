@@ -332,9 +332,30 @@ WidgetCard {
     return decodeURIComponent(u.replace(/^file:\/\//, ""))
   }
 
+  // The coin parameter of the request in flight, so a reply is matched to it.
+  property string fetchedCoinParam: ""
+
+  // get-crypto resolves aliases (e.g. "nano" -> XNO). Show the resolved ticker
+  // and name in the watchlist; id and url stay as entered, so requests do not change.
+  function syncTrackedCoin(sym, name) {
+    if (!sym || fetchedCoinParam !== currentCoinParam) return
+    if (!trackedCoins || currentCoinIndex < 0 || currentCoinIndex >= trackedCoins.length) return
+    var c = trackedCoins[currentCoinIndex]
+    if (c.symbol === sym && (!name || c.name === name)) return
+    var updated = {}
+    for (var k in c) updated[k] = c[k]
+    updated.symbol = sym
+    if (name) updated.name = name
+    var list = trackedCoins.slice()
+    list[currentCoinIndex] = updated
+    trackedCoins = list
+    saveSetting("trackedCoins", list)
+  }
+
   function fetchCrypto() {
     if (cryptoProc.running) return
     isLoading = true
+    fetchedCoinParam = btcWidgetRoot.currentCoinParam
     cryptoProc.command = [btcWidgetRoot.cryptoScriptPath, btcWidgetRoot.currentCoinParam, btcWidgetRoot.currency]
     cryptoProc.running = true
   }
@@ -352,6 +373,7 @@ WidgetCard {
           if (data.status === "ok") {
             btcWidgetRoot.coinName = data.coin_name || btcWidgetRoot.currentCoin.name
             btcWidgetRoot.coinSymbol = data.coin_symbol || btcWidgetRoot.currentCoin.symbol
+            btcWidgetRoot.syncTrackedCoin(data.coin_symbol, data.coin_name)
             if (data.coin_icon) btcWidgetRoot.coinIcon = data.coin_icon
             if (data.coin_url) btcWidgetRoot.coinUrl = data.coin_url
             btcWidgetRoot.price = data.price || 0
@@ -376,6 +398,7 @@ WidgetCard {
             btcWidgetRoot.isStale = Boolean(data.is_stale)
             btcWidgetRoot.errorMessage = ""
           } else {
+            btcWidgetRoot.syncTrackedCoin(data.coin_symbol, data.coin_name)
             btcWidgetRoot.errorMessage = data.message || "Failed to fetch crypto feed"
           }
         } catch (e) {
@@ -388,6 +411,9 @@ WidgetCard {
     onExited: {
       btcWidgetRoot.isLoading = false
       sparklineCanvas.requestPaint()
+      // The selected coin changed while this request ran (its fetch was skipped): fetch it now.
+      if (btcWidgetRoot.fetchedCoinParam !== btcWidgetRoot.currentCoinParam)
+        Qt.callLater(btcWidgetRoot.fetchCrypto)
     }
   }
 

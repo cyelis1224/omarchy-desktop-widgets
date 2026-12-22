@@ -51,6 +51,8 @@ KNOWN_CRYPTOS = {
     "algo": {"id": "ALGO", "name": "Algorand", "symbol": "ALGO", "slug": "algorand", "icon": "\uf12e"},
     "atom": {"id": "ATOM", "name": "Cosmos", "symbol": "ATOM", "slug": "cosmos", "icon": "\uf12e"},
     "xmr": {"id": "XMR", "name": "Monero", "symbol": "XMR", "slug": "monero", "icon": "\uf12e"},
+    "xno": {"id": "XNO", "name": "Nano", "symbol": "XNO", "slug": "nano", "icon": "\uf12e"},
+    "nano": {"id": "XNO", "name": "Nano", "symbol": "XNO", "slug": "nano", "icon": "\uf12e"},
     "uni": {"id": "UNI", "name": "Uniswap", "symbol": "UNI", "slug": "uniswap", "icon": "\uf12e"},
     "apt": {"id": "APT", "name": "Aptos", "symbol": "APT", "slug": "aptos", "icon": "\uf12e"}
 }
@@ -286,6 +288,9 @@ def main():
     # Check fresh cache first
     cached = read_cache(coin_id, currency, max_age=CACHE_TTL)
     if cached:
+        # Aliases (e.g. "nano" and "xno") share one cache entry; keep this
+        # request's own link rather than the one cached by another alias.
+        cached["coin_url"] = coin_info["url"]
         print(json.dumps(cached))
         return
 
@@ -311,6 +316,7 @@ def main():
         stale = read_cache(coin_id, currency, max_age=86400)
         if stale:
             stale["is_stale"] = True
+            stale["coin_url"] = coin_info["url"]
             print(json.dumps(stale))
             return
 
