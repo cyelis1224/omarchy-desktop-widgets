@@ -398,6 +398,7 @@ WidgetCard {
             btcWidgetRoot.isStale = Boolean(data.is_stale)
             btcWidgetRoot.errorMessage = ""
           } else {
+            btcWidgetRoot.syncTrackedCoin(data.coin_symbol, data.coin_name)
             btcWidgetRoot.errorMessage = data.message || "Failed to fetch crypto feed"
           }
         } catch (e) {
@@ -410,6 +411,9 @@ WidgetCard {
     onExited: {
       btcWidgetRoot.isLoading = false
       sparklineCanvas.requestPaint()
+      // The selected coin changed while this request ran (its fetch was skipped): fetch it now.
+      if (btcWidgetRoot.fetchedCoinParam !== btcWidgetRoot.currentCoinParam)
+        Qt.callLater(btcWidgetRoot.fetchCrypto)
     }
   }
 
